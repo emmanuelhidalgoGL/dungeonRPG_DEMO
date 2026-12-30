@@ -5,6 +5,7 @@
   "packageManager": "pnpm@10.34.10",
   "scripts": {
     "dev": "vite",
+    "sprites": "node scripts/atlas.mjs",
     "test": "vitest run src",
     "build": "tsc && vite build --base=./"
   },

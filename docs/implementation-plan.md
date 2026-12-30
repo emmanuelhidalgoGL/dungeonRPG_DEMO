@@ -27,7 +27,7 @@ Gate A · T01/T08 · Requirements §§9–11
 
 Depends on #1
 
-Use only the blond swordsman from the first reference and purple cave bat from the second. Exclude the brown-haired character. Obtain the original images from the project owner if unavailable locally. Verify permitted use before publishing assets.
+Use the brown-haired hero and purple cave bat. Publish only the approved runtime atlases and keep the original sheets private.
 
 **Acceptance criteria**
 
@@ -48,7 +48,7 @@ Depends on #1, #19
 
 **Acceptance criteria**
 
-- [ ] Build R01 with React Three Fiber, a fixed angled camera, warm light and the idle blond hero from #19.
+- [ ] Build R01 with React Three Fiber, a fixed angled camera, warm light and the idle brown-haired hero from #19.
 - [ ] Show loading, missing asset and renderer failure states with a recovery path.
 - [ ] Capture a 1280×720 screenshot and review hero scale, ground contrast and exit visibility before expanding art.
 ### [D03] Implement movement, collision and input ownership · [#3](https://github.com/emmanuelhidalgoGL/dungeonRPG_DEMO/issues/3)
