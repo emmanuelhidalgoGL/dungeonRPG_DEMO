@@ -1,3 +1,5 @@
+import { Battle } from "./Battle";
+import { meetBat, commit, settle } from "../domain/encounter";
 import { ChooseHero } from "./ChooseHero";
 import type { Appearance } from "../domain/game";
 import { Merchant } from "../scene/Merchant";
@@ -227,6 +229,28 @@ export function App() {
       return () => clearTimeout(t);
     }
   }, [g]);
+  useEffect(() => {
+    if (g.mode !== "battle" || !g.bat?.resolving) return;
+    const timer = setTimeout(
+      () => {
+        const next = settle(game.current, g);
+        if (next === game.current) return;
+        if (next.mode === "exploration") pos.current = { x: 0, z: 2.5 };
+        update(next);
+      },
+      g.bat.hp && g.hero.hp ? 720 : 1450,
+    );
+    return () => clearTimeout(timer);
+  }, [g]);
+  const [wipe, setWipe] = useState<"cover" | "reveal" | null>(null);
+  useEffect(() => {
+    if (!wipe) return;
+    const timer = setTimeout(
+      () => setWipe(wipe === "cover" ? "reveal" : null),
+      wipe === "cover" ? 340 : 400,
+    );
+    return () => clearTimeout(timer);
+  }, [wipe]);
   function step(dt: number) {
     const state = game.current,
       p = pos.current;
@@ -243,6 +267,14 @@ export function App() {
       startZ = p.z;
     const to = move(p, x, z, dt, state);
     pose.current.moving = startX !== p.x || startZ !== p.z;
+    const encounter = meetBat(state, p, to);
+    if (encounter !== state) {
+      show(null);
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        setWipe("cover");
+      update(encounter);
+      return p;
+    }
     if (to) {
       pos.current = spawn(state.room, to);
       show(null);
@@ -254,6 +286,8 @@ export function App() {
     return p;
   }
   const { room, mode } = g;
+  const fighting =
+    (mode === "battle" && wipe !== "cover") || mode === "gameOver";
   if (lost) return <Failure />;
   if (mode === "title") return <ChooseHero start={update} />;
   return (
@@ -271,27 +305,53 @@ export function App() {
             );
           }}
         >
-          <Tracking hero={pos} labels={labels} />
-          <Cavern room={room} low={low} />
+          <Tracking fighting={fighting} hero={pos} labels={labels} />
+          <Cavern showBat={!g.bat || wipe === "cover"} room={room} low={low} />
           {room === "R01" && <Merchant />}
-          <Actor
-            appearance={g.hero.appearance}
-            step={step}
-            pose={pose.current}
-          />
+          {!fighting && (
+            <Actor
+              appearance={g.hero.appearance}
+              step={step}
+              pose={pose.current}
+            />
+          )}
         </Canvas>
       </Suspense>
-      <div className={low ? "shade low" : "shade"} />
-      <header>
-        <small>◆　 E M B E R D E E P</small>
-        <h1 aria-live="polite">{names[room]}</h1>
-        <div className="rule" />
-        Area {room.slice(1)}　/　08
-      </header>
-      <aside>
-        <Map room={room} visited={g.visited} />
-      </aside>
-      <Hud game={g} />
+      {!fighting && (
+        <>
+          <div className={low ? "shade low" : "shade"} />
+          <header>
+            <small>◆　 E M B E R D E E P</small>
+            <h1 aria-live="polite">{names[room]}</h1>
+            <div className="rule" />
+            Area {room.slice(1)}　/　08
+          </header>
+          <aside>
+            <Map room={room} visited={g.visited} />
+          </aside>
+        </>
+      )}
+      {wipe && <div className={"battle-wipe " + wipe} aria-hidden="true" />}
+      {fighting && g.bat ? (
+        <Battle
+          hero={g.hero}
+          bat={g.bat}
+          entering={wipe === "reveal"}
+          defeated={mode === "gameOver"}
+          act={(command) => {
+            const next = commit(game.current, g, command);
+            if (next !== game.current) update(next);
+          }}
+          title={() => {
+            pos.current = { x: 0, z: 0 };
+            pose.current.facing = "south";
+            show(null);
+            update({ ...fresh(), mode: "title" });
+          }}
+        />
+      ) : (
+        <Hud game={g} />
+      )}
       {mode === "intro" && (
         <Panel title="Into the cavern" close={resume}>
           <p>

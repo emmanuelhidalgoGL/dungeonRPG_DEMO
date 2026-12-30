@@ -327,7 +327,15 @@ function terrain(room: Room) {
   }
   return mergeGeometries(parts);
 }
-export function Cavern({ room, low }: { room: Room; low: boolean }) {
+export function Cavern({
+  room,
+  low,
+  showBat,
+}: {
+  room: Room;
+  low: boolean;
+  showBat: boolean;
+}) {
   const geo = useMemo(() => terrain(room), [room]);
   useEffect(() => () => geo.dispose(), [geo]);
   const accent = accentColors[room];
@@ -408,8 +416,8 @@ export function Cavern({ room, low }: { room: Room; low: boolean }) {
             </group>
           </group>
         ))}
-      {room === "R02" && (
-        <group position={[3, 1.6, -1]}>
+      {room === "R02" && showBat && (
+        <group position={[0, 1.6, 0]}>
           <Sprite kind="bat" pose={{ moving: true, facing: "south" }} />
         </group>
       )}

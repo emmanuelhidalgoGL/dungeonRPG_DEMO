@@ -1,0 +1,309 @@
+.duel {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  color: #fff3ce;
+  background: radial-gradient(ellipse, transparent 50%, #07081085);
+  font:
+    bold clamp(14px, 1.35vw, 21px) Georgia,
+    serif;
+  --rim: #e5bc73;
+  --panel: linear-gradient(#20394a, #11192f);
+}
+.arena {
+  position: relative;
+  flex: 1;
+  background: linear-gradient(transparent 80%, #071125aa);
+}
+.foe,
+.champion {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  width: min(31vh, 32vw);
+}
+.foe {
+  left: 30%;
+  top: 48%;
+  width: min(38vh, 39vw);
+}
+.champion {
+  left: 69%;
+  top: 69%;
+}
+.foe:before,
+.champion:before {
+  content: "";
+  position: absolute;
+  bottom: 3%;
+  left: 23%;
+  width: 54%;
+  height: 10%;
+  border-radius: 50%;
+  background: #0a132873;
+  filter: blur(2px);
+}
+.arena .figure {
+  position: absolute;
+  inset: 0;
+  background-size: 400% 400%;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 4px 0 #05081350);
+}
+.champion .figure {
+  background-position: 0 33.3333%;
+}
+.foe .figure {
+  background-position: 0 66.6667%;
+  animation:
+    flap 0.45s steps(4) infinite,
+    floatBat 1.3s ease-in-out infinite alternate;
+}
+@keyframes flap {
+  to {
+    background-position-x: 133.3333%;
+  }
+}
+@keyframes floatBat {
+  to {
+    transform: translateY(-5%);
+  }
+}
+[data-dead="true"] .figure {
+  opacity: 0;
+  transition: opacity 0.6s 0.32s;
+}
+.damage {
+  position: absolute;
+  left: 55%;
+  top: 10%;
+  font: bold clamp(28px, 4vw, 64px) monospace;
+  color: #fff5b8;
+  text-shadow:
+    2px 3px #6e1512,
+    -2px -2px #6e1512;
+  animation: impact 0.48s both;
+}
+.champion .damage {
+  animation-delay: 0.29s;
+  color: #ffac85;
+}
+@keyframes impact {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-45%) scale(1.2);
+  }
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+.enemy-strip,
+.hero-strip,
+.commands {
+  background: var(--panel);
+  border: 3px double var(--rim);
+  box-shadow:
+    inset 0 0 0 2px #080f1f,
+    0 2px 0 #080f1f;
+  padding: 10px 14px;
+}
+.enemy-strip {
+  position: absolute;
+  top: 3%;
+  left: 2%;
+  width: clamp(205px, 21vw, 340px);
+}
+.gauge {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-top: 5px;
+  font: bold clamp(13px, 1.2vw, 18px) monospace;
+}
+.gauge i {
+  flex: 1;
+  background: #080e20;
+  border: 1px solid #887b68;
+  padding: 1px;
+}
+.gauge em {
+  display: block;
+  background: linear-gradient(#aff8ac, #49a781);
+  height: 9px;
+  transition: width 0.25s;
+}
+.hero-strip .gauge:last-child em {
+  background: linear-gradient(#94edff, #4185cf);
+}
+.battle-hud {
+  background: #081224;
+  padding: 0 1vw 1vw;
+}
+.turn-line,
+.battle-row,
+.commands,
+.hero-strip {
+  display: flex;
+  gap: 1vw;
+}
+.turn-line {
+  align-items: center;
+  padding: 9px 1vw;
+  gap: 2vw;
+}
+.turn-line h2 {
+  font: bold 1em Georgia;
+  margin: 0;
+  color: #ffda86;
+  white-space: nowrap;
+}
+.turn-line p {
+  margin: 0;
+  font: normal 0.95em Georgia;
+}
+.hero-strip {
+  width: 30%;
+  align-items: center;
+}
+.hero-strip > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+.hero-strip strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.face {
+  width: min(7vw, 11vh);
+  aspect-ratio: 1;
+  background-size: 780%;
+  background-position: 7% 2%;
+  background-color: #324e5a;
+  border: 1px solid var(--rim);
+  image-rendering: pixelated;
+}
+.commands {
+  flex: 1;
+  padding: 7px;
+  gap: 5px;
+}
+.commands button {
+  flex: 1;
+  min-width: 0;
+  background: #162237;
+  border: 1px solid #536274;
+  font: inherit;
+  color: #fff1ca;
+}
+.commands button span {
+  display: block;
+  font: normal clamp(12px, 1vw, 16px) Arial;
+  color: #c8d5db;
+  margin-top: 5px;
+}
+.commands button:enabled:is(:focus, :hover) {
+  outline: 2px solid #ffcf76;
+  background: linear-gradient(#705033, #462d27);
+}
+.commands button:disabled {
+  cursor: default;
+  color: #a5afbe;
+  background: #101828;
+}
+@media (max-width: 850px) {
+  .face {
+    display: none;
+  }
+  .hero-strip {
+    padding: 6px;
+  }
+  .commands button {
+    padding: 3px;
+  }
+}
+@media (max-width: 610px) {
+  .battle-row {
+    flex-direction: column;
+  }
+  .hero-strip {
+    width: auto;
+  }
+  .hero-strip > div:last-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-strip strong {
+    max-width: 24%;
+  }
+  .gauge {
+    flex: 1;
+    gap: 3px;
+  }
+  .commands button {
+    overflow-wrap: anywhere;
+  }
+  .enemy-strip {
+    top: 1%;
+    padding: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .duel * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Opposing shutters meet before the camera changes. */
+.battle-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+}
+.battle-wipe::before,
+.battle-wipe::after {
+  content: "";
+  position: absolute;
+  inset: -30vw -15% 49%;
+  background: linear-gradient(#070817, #1b2033);
+  border-bottom: 3px double #f5ca80;
+  transform: skewY(-7deg);
+  animation: close-shutter 300ms ease-in both;
+}
+.battle-wipe::after {
+  inset: 49% -15% -30vw;
+  --away: 150%;
+  border-top: 3px double #f5ca80;
+  background: linear-gradient(#1b2033, #070817);
+}
+.battle-wipe.reveal::before,
+.battle-wipe.reveal::after {
+  animation: open-shutter 400ms ease-out both;
+}
+@keyframes close-shutter {
+  from {
+    translate: 0 var(--away, -150%);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes open-shutter {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 var(--away, -150%);
+  }
+}

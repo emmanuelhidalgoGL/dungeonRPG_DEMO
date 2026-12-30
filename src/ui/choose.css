@@ -19,10 +19,10 @@
 .creation form {
   position: relative;
   box-sizing: border-box;
-  width: min(502px, 94vw);
+  width: min(564px, 94vw);
   text-align: center;
-  margin: 22px 0;
-  padding: 32px 44px 34px;
+  margin: 14px 0;
+  padding: clamp(20px, 4vh, 38px) clamp(20px, 4vw, 46px);
   background: linear-gradient(140deg, #272435f7, #101021fa 56%, #201c2afc);
   border: 1px solid #d2aa66;
   outline: 1px solid #aa8a506b;
@@ -31,7 +31,7 @@
 }
 .creation h1 {
   margin: 10px 0 23px;
-  font-size: 39px;
+  font-size: clamp(28px, 5.5vh, 44px);
 }
 .creation fieldset {
   display: flex;
@@ -44,11 +44,16 @@
 .outfit {
   position: relative;
   flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+
   cursor: pointer;
   border: 1px solid #665469;
   background:
     radial-gradient(ellipse at center, #4e4351, transparent 74%), #121220;
-  padding: 0 0 15px;
+  padding: 12px 0 0;
 }
 .outfit:has(:checked) {
   border-color: #ffc978;
@@ -60,6 +65,7 @@
   position: absolute;
   inset: 0;
   opacity: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   cursor: pointer;
@@ -70,7 +76,11 @@
   outline-offset: 4px;
 }
 .outfit-title {
-  font: 18px Georgia;
+  width: 100%;
+  padding: 11px 0;
+  border-top: 1px solid #ddbb7844;
+  background: #0b091666;
+  font: clamp(14px, 3vw, 18px) Georgia;
 }
 .outfit-title:before {
   content: "◇";
@@ -80,10 +90,10 @@
 .outfit input:checked ~ .outfit-title:before {
   content: "◆";
 }
-.figure {
+.outfit-sprite {
   display: block;
   margin: 0 auto 9px;
-  width: min(158px, 31vw);
+  width: min(182px, 24vh, 31vw);
   aspect-ratio: 1;
   background-size: 400% 400%;
   image-rendering: pixelated;
@@ -91,7 +101,7 @@
   filter: drop-shadow(0 6px 5px #0008);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .outfit input:checked + .figure {
+  .outfit input:checked + .outfit-sprite {
     animation: stride 0.76s steps(4, end) infinite;
   }
   @keyframes stride {

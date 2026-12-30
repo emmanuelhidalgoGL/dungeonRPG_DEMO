@@ -21,6 +21,13 @@ export type Mode =
   | "gameOver"
   | "transition";
 export type Game = {
+  bat?: {
+    hp: number;
+    resolving: boolean;
+    message: string;
+    hit?: number;
+    bite?: number;
+  };
   room: Room;
   mode: Mode;
   visited: Room[];

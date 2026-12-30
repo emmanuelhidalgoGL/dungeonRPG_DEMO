@@ -37,7 +37,7 @@ export function ChooseHero({ start }: { start: (game: Game) => void }) {
                 onChange={() => choose(id)}
               />
               <span
-                className="figure"
+                className="outfit-sprite"
                 style={{ backgroundImage: "url(" + spriteUrl(id) + ")" }}
               />
               <span className="outfit-title">{outfits[id]}</span>
