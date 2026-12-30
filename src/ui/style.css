@@ -156,6 +156,4 @@ article button {
   display: none;
 }
 
-.exit:not([style]) {
-  visibility: hidden;
-}
+.exit:not([style]) { visibility: hidden; }

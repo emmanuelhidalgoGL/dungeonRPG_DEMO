@@ -9,7 +9,7 @@ export function Sprite({ kind, pose }: { kind: "hero" | "bat"; pose: Pose }) {
   const source = useLoader(
     TextureLoader,
     __LOCAL_SPRITES__[kind] ??
-      import.meta.env.BASE_URL + "demo-" + kind + ".png",
+      import.meta.env.BASE_URL + "sprites/" + kind + ".png",
   );
   const map = useMemo(() => {
     const t = source.clone();
