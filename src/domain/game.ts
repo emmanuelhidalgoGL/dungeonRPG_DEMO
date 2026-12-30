@@ -63,6 +63,47 @@ export function gate(d: Direction) {
   const [x, z] = vectors[d];
   return { x: x * 8, z: z * 5 };
 }
+export function spawn(from: Room, to: Room) {
+  const d = directions.find((k) => links[to][k] === from);
+  if (!d) throw Error("No return exit");
+  const [x, z] = vectors[d];
+  return { x: x * 6.5, z: z * 3.5 };
+}
+export const landmark = { x: -3, z: 0 };
+export function near(p: Point) {
+  return Math.hypot(p.x - landmark.x, p.z - landmark.z) < 1.95;
+}
+export function blocked(x: number, z: number, room: Room) {
+  for (const dir of directions) {
+    if (!links[room][dir]) continue;
+    const gatePoint = gate(dir);
+    const along = gatePoint.x
+      ? x - gatePoint.x
+      : z - gatePoint.z - (dir === "north" ? 0.47 : 0);
+    const across = Math.abs(gatePoint.x ? z : x);
+    if (Math.abs(along) < 0.64 && Math.abs(across - 1.35) < 0.61) return true;
+  }
+  return (
+    Math.abs(x) > 7.8 ||
+    Math.abs(z) > 4.8 ||
+    Math.hypot(x + 3, z) < 1.03 ||
+    (Math.abs(x) > 5.35 && Math.abs(z) > 2.35) ||
+    (room === "R06" && Math.abs(z) > 1.35 && Math.abs(x) > 1.35)
+  );
+}
+export function move(p: Point, x: number, z: number, dt: number, g: Game) {
+  if (g.mode !== "exploration" || (!x && !z)) return;
+  const scale = (Math.min(dt, 0.05) * 4.5) / Math.hypot(x, z);
+  const nx = p.x + x * scale,
+    nz = p.z + z * scale;
+  if (!blocked(nx, p.z, g.room)) p.x = nx;
+  if (!blocked(p.x, nz, g.room)) p.z = nz;
+  for (const dir of directions) {
+    const dest = links[g.room][dir],
+      q = gate(dir);
+    if (dest && Math.hypot(q.x - p.x, q.z - p.z) < 0.88) return dest;
+  }
+}
 export function animation(row: Direction, elapsed: number, moving: boolean) {
   return {
     row: directions.indexOf(row),
