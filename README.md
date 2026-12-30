@@ -21,3 +21,5 @@ For private development only, put compatible 1774×887 source sheets at `assets/
 
 See the [roadmap](docs/implementation-plan.md) and [design](docs/requirements.md).
 
+
+![Entrance Hall](docs/preview.png)

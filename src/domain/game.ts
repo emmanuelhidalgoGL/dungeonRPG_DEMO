@@ -52,6 +52,17 @@ export function enter(g: Game, to: Room): Game {
     visited: g.visited.includes(to) ? g.visited : [...g.visited, to],
   };
 }
+export type Point = { x: number; z: number };
+export const vectors = {
+  north: [0, -1],
+  south: [0, 1],
+  east: [1, 0],
+  west: [-1, 0],
+} as const;
+export function gate(d: Direction) {
+  const [x, z] = vectors[d];
+  return { x: x * 8, z: z * 5 };
+}
 export function animation(row: Direction, elapsed: number, moving: boolean) {
   return {
     row: directions.indexOf(row),
