@@ -201,8 +201,14 @@ export function App() {
     }
     const startX = p.x,
       startZ = p.z;
-    move(p, x, z, dt, state);
+    const to = move(p, x, z, dt, state);
     pose.current.moving = startX !== p.x || startZ !== p.z;
+    if (to) {
+      pos.current = spawn(state.room, to);
+      show(false);
+      update(enter(state, to));
+      return pos.current;
+    }
     if (near(p) !== prompt) show(!prompt);
     return p;
   }
@@ -240,6 +246,21 @@ export function App() {
       </aside>
       {mode === "exploration" && (
         <>
+          {directions.map((d) => {
+            const target = links[room][d];
+            if (!target) return null;
+            return (
+              <span
+                className="exit"
+                key={d}
+                ref={(el) => {
+                  labels.current[d] = el;
+                }}
+              >
+                {names[target]}
+              </span>
+            );
+          })}
           {prompt && (
             <button className="inspect" onClick={inspect}>
               <kbd>E</kbd> Inspect {landmarks[room][0]}
