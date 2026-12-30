@@ -29,9 +29,9 @@ Move with WASD or arrows. Inspect a glowing landmark with E or Enter. Escape clo
 
 ## Sprite pipeline
 
-The public build uses original hooded explorer and bat placeholders. Run `node scripts/placeholders.mjs` to regenerate the 32 px frames. Four columns loop at eight frames per second, with rows for south, west, east and north. The hero anchor sits two pixels above the bottom and the bat is centered.
+The project owner approved the brown-haired hero and purple bat in `public/sprites/` for this public demo. Both 1024×1024 PNGs have four 256 px frames per row, facing south, west, east and north. Animation runs at eight frames per second. The hero anchor is (128, 240) and the bat anchor is (128, 128).
 
-For private development only, put compatible 1774×887 source sheets at `assets/references/hero.png` and `assets/references/bat.png`. Run `pnpm sprites` and restart Vite. The extractor uses the left hero and right bat regions and produces 256 px frames, anchored at (128, 240) and (128, 128). Inspect the contact sheet at `assets/references/local/sprites.png`. Keep these files outside public and Git. Only serve the private preview on loopback. Production builds always use the placeholders.
+A clean checkout uses the published atlases. To preview replacements locally, put a transparent square 4×4 hero sheet and the 1774×887 bat reference in `assets/references/` as `hero.png` and `bat.png`. Run `pnpm sprites` and restart Vite. Review `assets/references/local/sprites.png` on both backgrounds. Only copy approved individual atlases into `public/sprites/`. Keep source sheets and contact sheets private.
 
 See the [roadmap](docs/implementation-plan.md) and [design](docs/requirements.md).
 

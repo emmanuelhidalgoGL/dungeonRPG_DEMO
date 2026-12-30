@@ -9,38 +9,78 @@ for (const kind of ["hero", "bat"]) {
     fs.readFileSync("assets/references/" + kind + ".png"),
   );
   assert(
-    width === 1774 && height === 887,
-    "Expected the original 1774 by 887 reference",
+    hero ? width === height : width === 1774 && height === 887,
+    hero
+      ? "Expected a square 4×4 hero sheet"
+      : "Expected a 1774×887 bat reference",
   );
   const sheet = new PNG({ width: size * 4, height: size * 4 });
-  const xs = hero ? [45, 275, 515, 752, 995] : [908, 1118, 1347, 1540, 1774];
-  const ys = hero ? [0, 234, 440, 656, 887] : [0, 231, 443, 659, 887];
-  for (let r = 0; r < 4; r++)
-    for (let c = 0; c < 4; c++) {
-      const points = [];
-      for (let y = ys[r]; y < ys[r + 1]; y++)
-        for (let x = xs[c]; x < xs[c + 1]; x++) {
-          const i = (x + y * width) * 4;
-          if (data[i + 3] > 210) points.push({ x, y, i });
+  if (hero) {
+    const cuts = Array.from({ length: 5 }, (_, i) =>
+      Math.round((i * width) / 4),
+    );
+    // Sample the entire grid at one scale, preserving the artist's horizontal registration.
+    const stride = width / 4;
+    const frames = [];
+    let tallest = 0;
+    for (let r = 0; r < 4; r++)
+      for (let c = 0; c < 4; c++) {
+        let top = height,
+          bottom = -1;
+        for (let y = cuts[r]; y < cuts[r + 1]; y++)
+          for (let x = cuts[c]; x < cuts[c + 1]; x++) {
+            if (data[4 * (y * width + x) + 3] <= 210) continue;
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y);
+          }
+        assert(bottom >= top, "Empty hero frame " + r + "," + c);
+        tallest = Math.max(tallest, bottom - top + 1);
+        frames.push({ r, c, top, bottom });
+      }
+    const scale = Math.min(208 / tallest, (size - 2) / stride);
+    for (const { r, c, top, bottom } of frames) {
+      for (let v = 0; v < 240; v++) {
+        const y = bottom - Math.floor((239 - v) / scale);
+        if (y < top) continue;
+        for (let u = 0; u < size; u++) {
+          const x = Math.floor((c + 0.5) * stride + (u + 0.5 - 128) / scale);
+          if (x < cuts[c] || x >= cuts[c + 1]) continue;
+          const i = 4 * (y * width + x);
+          if (data[i + 3] <= 210) continue;
+          const j = 4 * ((r * size + v) * sheet.width + c * size + u);
+          data.copy(sheet.data, j, i, i + 3);
+          sheet.data[j + 3] = 255;
         }
-      const xx = points.map((p) => p.x),
-        yy = points.map((p) => p.y);
-      const cx = Math.round((Math.min(...xx) + Math.max(...xx)) / 2);
-      const cy = hero
-        ? Math.max(...yy) - 111
-        : Math.round((Math.min(...yy) + Math.max(...yy)) / 2);
-      for (const { x, y, i } of points) {
-        const u = x - cx + 128,
-          v = y - cy + 128;
-        assert(
-          u > 0 && u < 255 && v > 0 && v < 255,
-          kind + " frame overflow " + r + c,
-        );
-        const j = ((r * size + v) * sheet.width + c * size + u) * 4;
-        data.copy(sheet.data, j, i, i + 3);
-        sheet.data[j + 3] = 255;
       }
     }
+  } else {
+    const xs = [908, 1118, 1347, 1540, 1774];
+    const ys = [0, 231, 443, 659, 887];
+    for (let r = 0; r < 4; r++)
+      for (let c = 0; c < 4; c++) {
+        const points = [];
+        for (let y = ys[r]; y < ys[r + 1]; y++)
+          for (let x = xs[c]; x < xs[c + 1]; x++) {
+            const i = (x + y * width) * 4;
+            if (data[i + 3] > 210) points.push({ x, y, i });
+          }
+        const xx = points.map((p) => p.x),
+          yy = points.map((p) => p.y);
+        const cx = Math.round((Math.min(...xx) + Math.max(...xx)) / 2);
+        const cy = Math.round((Math.min(...yy) + Math.max(...yy)) / 2);
+        for (const { x, y, i } of points) {
+          const u = x - cx + 128,
+            v = y - cy + 128;
+          assert(
+            u > 0 && u < 255 && v > 0 && v < 255,
+            kind + " frame overflow " + r + c,
+          );
+          const j = ((r * size + v) * sheet.width + c * size + u) * 4;
+          data.copy(sheet.data, j, i, i + 3);
+          sheet.data[j + 3] = 255;
+        }
+      }
+  }
   fs.writeFileSync(
     "assets/references/local/" + kind + ".png",
     PNG.sync.write(sheet),
