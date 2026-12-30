@@ -1,9 +1,11 @@
+import { spriteUrl } from "../scene/spriteUrl";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Game } from "../domain/game";
 import {
   limit,
   potions,
   useReason,
+  purchaseReason,
   type Potion,
   type Hero,
 } from "../domain/potions";
@@ -39,11 +41,13 @@ export function Hud({ game }: { game: Game }) {
       <div
         className="portrait"
         style={{
-          backgroundImage:
-            "url(" + import.meta.env.BASE_URL + "sprites/hero.png)",
+          backgroundImage: "url(" + spriteUrl(h.appearance) + ")",
         }}
       />
       <div className="readout">
+        <bdi className="player-name" title={h.name}>
+          {h.name}
+        </bdi>
         <div className="objective">◆　{objectives[game.room]}</div>
         {(["hp", "mp"] as const).map((stat) => {
           const max = stat === "hp" ? h.maxHp : h.maxMp;
@@ -130,12 +134,14 @@ function Flask({ id }: { id: Potion }) {
   );
 }
 export function Pack({
+  shop,
   hero,
   close,
   apply,
 }: {
   hero: Hero;
   close: () => void;
+  shop: boolean;
   apply: (id: Potion) => void;
 }) {
   const [selection, select] = useState<Potion | null>(null);
@@ -146,24 +152,47 @@ export function Pack({
     <Panel
       key={selection ?? "items"}
       close={back}
-      title={item ? "Use " + item.name + "?" : "Inventory"}
+      title={
+        item
+          ? (shop ? "Buy " : "Use ") + item.name + "?"
+          : shop
+            ? "Cavern merchant"
+            : "Inventory"
+      }
     >
       <Gold hero={hero} />
+      {shop && !item && (
+        <div className="greeting">
+          <img src={import.meta.env.BASE_URL + "sprites/merchant.svg"} alt="" />
+          <p>
+            “Heading to the Ashen Throne? Take the mine to the west or the crypt
+            to the east. Both lead to Broken Bridge.”
+          </p>
+        </div>
+      )}
       {item && selection ? (
         <>
-          <p>
-            Restore {Math.min(item.amount, hero[item.max] - hero[item.stat])}{" "}
-            {item.stat.toUpperCase()} now?
-          </p>
+          {shop ? (
+            <p>
+              Buy one for {item.price} gold? You’ll have{" "}
+              {hero.gold - item.price} gold left.
+            </p>
+          ) : (
+            <p>
+              Restore {Math.min(item.amount, hero[item.max] - hero[item.stat])}{" "}
+              {item.stat.toUpperCase()} now?
+            </p>
+          )}
           <button
             className="primary"
-            onClick={() => {
+            onClick={(event) => {
+              if (event.detail > 1) return;
               apply(selection);
-              announce(item.name + " used.");
+              announce(item.name + (shop ? " purchased." : " used."));
               select(null);
             }}
           >
-            Use potion
+            {shop ? "Confirm purchase" : "Use potion"}
           </button>
           <button onClick={back}>Cancel</button>
         </>
@@ -172,28 +201,48 @@ export function Pack({
           <div className="choices">
             {(["healing", "mana"] as const).map((id) => {
               const potion = potions[id],
-                reason = useReason(hero, id);
+                reason = shop ? purchaseReason(hero, id) : useReason(hero, id);
               return (
-                <button key={id} disabled={!!reason} onClick={() => select(id)}>
+                <button
+                  key={id}
+                  disabled={!!reason}
+                  onClick={(e) => {
+                    if (e.detail <= 1) select(id);
+                  }}
+                >
                   <Flask id={id} />
                   <span>
                     {potion.name}
                     <em>
                       Restores {potion.amount} {potion.stat.toUpperCase()}
+                      {shop && " · " + potion.price + " gold"}
                     </em>
                   </span>
                   <span className="stock">
                     <span>
                       {hero.items[id]} / {limit}
                     </span>
-                    <em>{reason || "Use"}</em>
+                    <em>{reason || (shop ? "Buy" : "Use")}</em>
                   </span>
                 </button>
               );
             })}
           </div>
-          <p role="status">{message || "Select a potion to use it."}</p>
-          <button onClick={close}>Close inventory</button>
+          <p role="status">
+            {message ||
+              (shop
+                ? "Select a potion to buy one."
+                : "Select a potion to use it.")}
+          </p>
+          {shop && (
+            <p className="saveNote">
+              Retrying a checkpoint rolls back later purchases and item use.
+              Saving is coming soon. Reloading resets this run.
+            </p>
+          )}
+          <button onClick={close}>
+            {shop ? "Leave shop" : "Close inventory"}
+          </button>
         </>
       )}
     </Panel>

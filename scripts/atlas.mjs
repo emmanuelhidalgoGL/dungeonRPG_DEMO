@@ -3,8 +3,9 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 const size = 256;
 fs.mkdirSync("assets/references/local", { recursive: true });
-for (const kind of ["hero", "bat"]) {
-  const hero = kind === "hero";
+const kinds = ["hero", "hero-2", "bat"];
+for (const kind of kinds) {
+  const hero = kind !== "bat";
   const { width, height, data } = PNG.sync.read(
     fs.readFileSync("assets/references/" + kind + ".png"),
   );
@@ -19,7 +20,11 @@ for (const kind of ["hero", "bat"]) {
     const cuts = Array.from({ length: 5 }, (_, i) =>
       Math.round((i * width) / 4),
     );
-    // Sample the entire grid at one scale, preserving the artist's horizontal registration.
+    // The second sheet has a label gutter and unevenly spaced rows.
+    const labeled = kind === "hero-2";
+    if (labeled) assert(width === 1254, "Expected the labeled 1254px sheet");
+    const xs = labeled ? [170, 430, 695, 965, 1254] : cuts;
+    const ys = labeled ? [0, 305, 596, 884, 1254] : cuts;
     const stride = width / 4;
     const frames = [];
     let tallest = 0;
@@ -27,8 +32,8 @@ for (const kind of ["hero", "bat"]) {
       for (let c = 0; c < 4; c++) {
         let top = height,
           bottom = -1;
-        for (let y = cuts[r]; y < cuts[r + 1]; y++)
-          for (let x = cuts[c]; x < cuts[c + 1]; x++) {
+        for (let y = ys[r]; y < ys[r + 1]; y++)
+          for (let x = xs[c]; x < xs[c + 1]; x++) {
             if (data[4 * (y * width + x) + 3] <= 210) continue;
             top = Math.min(top, y);
             bottom = Math.max(bottom, y);
@@ -43,8 +48,11 @@ for (const kind of ["hero", "bat"]) {
         const y = bottom - Math.floor((239 - v) / scale);
         if (y < top) continue;
         for (let u = 0; u < size; u++) {
-          const x = Math.floor((c + 0.5) * stride + (u + 0.5 - 128) / scale);
-          if (x < cuts[c] || x >= cuts[c + 1]) continue;
+          const x = Math.floor(
+            (labeled ? (xs[c] + xs[c + 1]) / 2 : (c + 0.5) * stride) +
+              (u + 0.5 - 128) / scale,
+          );
+          if (x < xs[c] || x >= xs[c + 1]) continue;
           const i = 4 * (y * width + x);
           if (data[i + 3] <= 210) continue;
           const j = 4 * ((r * size + v) * sheet.width + c * size + u);
@@ -88,14 +96,14 @@ for (const kind of ["hero", "bat"]) {
 }
 
 // Keep a small light/dark contact sheet for visual review.
-const preview = new PNG({ width: 1024, height: 512 });
-for (const [k, name] of ["hero", "bat"].entries()) {
+const preview = new PNG({ width: kinds.length * 512, height: 512 });
+for (const [k, name] of kinds.entries()) {
   const atlas = PNG.sync.read(
     fs.readFileSync("assets/references/local/" + name + ".png"),
   );
   for (let y = 0; y < 512; y++)
     for (let x = 0; x < 512; x++) {
-      const j = (y * 1024 + k * 512 + x) * 4;
+      const j = (y * preview.width + k * 512 + x) * 4;
       const i = (y * 2048 + x * 2) * 4;
       const bg = (Math.floor(x / 128) + Math.floor(y / 128)) % 2 ? 235 : 26;
       for (let c = 0; c < 3; c++)

@@ -3,14 +3,17 @@ import { useFrame, useLoader } from "@react-three/fiber";
 import { NearestFilter, TextureLoader, SRGBColorSpace } from "three";
 import { animation } from "../domain/game";
 import type { Direction } from "../data/rooms";
-declare const __LOCAL_SPRITES__: Record<string, string>;
+import { spriteUrl } from "./spriteUrl";
+import type { Appearance } from "../domain/game";
 export type Pose = { facing: Direction; moving: boolean };
-export function Sprite({ kind, pose }: { kind: "hero" | "bat"; pose: Pose }) {
-  const source = useLoader(
-    TextureLoader,
-    __LOCAL_SPRITES__[kind] ??
-      import.meta.env.BASE_URL + "sprites/" + kind + ".png",
-  );
+export function Sprite({
+  kind,
+  pose,
+}: {
+  kind: Appearance | "bat";
+  pose: Pose;
+}) {
+  const source = useLoader(TextureLoader, spriteUrl(kind));
   const map = useMemo(() => {
     const t = source.clone();
     t.colorSpace = SRGBColorSpace;
@@ -29,8 +32,8 @@ export function Sprite({ kind, pose }: { kind: "hero" | "bat"; pose: Pose }) {
   });
   return (
     <sprite
-      scale={kind === "hero" ? [1.95, 1.95, 1] : [2, 2, 1]}
-      center={kind === "hero" ? [0.5, 0.0625] : [0.5, 0.5]}
+      scale={kind !== "bat" ? [1.95, 1.95, 1] : [2, 2, 1]}
+      center={kind !== "bat" ? [0.5, 0.0625] : [0.5, 0.5]}
     >
       <spriteMaterial map={map} alphaTest={0.45} toneMapped={false} />
     </sprite>

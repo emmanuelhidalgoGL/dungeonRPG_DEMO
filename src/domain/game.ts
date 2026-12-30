@@ -1,4 +1,13 @@
 import { links, directions, type Room, type Direction } from "../data/rooms";
+export const appearances = ["hero", "hero-2"] as const;
+export type Appearance = (typeof appearances)[number];
+export const nameLimit = 16;
+export function heroName(raw: string) {
+  const name = raw.trim().normalize("NFC");
+  return [...name].length <= nameLimit && /[\p{L}\p{N}]/u.test(name)
+    ? name
+    : null;
+}
 export type Mode =
   | "intro"
   | "title"
@@ -17,6 +26,8 @@ export type Game = {
   visited: Room[];
   hero: {
     id: "spellblade";
+    appearance: Appearance;
+    name: string;
     hp: number;
     maxHp: number;
     mp: number;
@@ -33,6 +44,8 @@ export function fresh(): Game {
     visited: ["R01"],
     hero: {
       id: "spellblade",
+      name: "Spellblade",
+      appearance: "hero",
       hp: 120,
       maxHp: 120,
       mp: 30,
@@ -42,6 +55,12 @@ export function fresh(): Game {
       spells: ["ember", "frost"],
     },
   };
+}
+export function begin(appearance: Appearance, raw: string): Game | null {
+  const name = heroName(raw);
+  if (!name) return null;
+  const g = fresh();
+  return { ...g, mode: "intro", hero: { ...g.hero, appearance, name } };
 }
 export function enter(g: Game, to: Room): Game {
   if (g.mode !== "exploration" || !Object.values(links[g.room]).includes(to))
@@ -70,6 +89,12 @@ export function spawn(from: Room, to: Room) {
   const [x, z] = vectors[d];
   return { x: x * 6.5, z: z * 3.5 };
 }
+export const merchant = { x: 3, z: 0 };
+export function interaction(p: Point, room: Room) {
+  if (room === "R01" && Math.hypot(p.x - merchant.x, p.z - merchant.z) < 2)
+    return "shop";
+  return near(p) ? "dialogue" : null;
+}
 export const landmark = { x: -3, z: 0 };
 export function near(p: Point) {
   return Math.hypot(p.x - landmark.x, p.z - landmark.z) < 1.95;
@@ -88,6 +113,7 @@ export function blocked(x: number, z: number, room: Room) {
     Math.abs(x) > 7.8 ||
     Math.abs(z) > 4.8 ||
     Math.hypot(x + 3, z) < 1.03 ||
+    (room === "R01" && Math.hypot(x - merchant.x, z - merchant.z) < 1.05) ||
     (Math.abs(x) > 5.35 && Math.abs(z) > 2.35) ||
     (room === "R06" && Math.abs(z) > 1.35 && Math.abs(x) > 1.35)
   );

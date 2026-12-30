@@ -1,5 +1,8 @@
+import { ChooseHero } from "./ChooseHero";
+import type { Appearance } from "../domain/game";
+import { Merchant } from "../scene/Merchant";
 import { Hud, Pack, Panel } from "./Pack";
-import { usePotion } from "../domain/potions";
+import { usePotion, buyPotion } from "../domain/potions";
 import { Tracking } from "../scene/Camera";
 import {
   Component,
@@ -15,7 +18,7 @@ import {
   enter,
   fresh,
   move,
-  near,
+  interaction,
   spawn,
   vectors,
   type Point,
@@ -40,7 +43,15 @@ const keys: Record<string, Direction> = {
   ArrowLeft: "west",
   ArrowRight: "east",
 };
-function Actor({ pose, step }: { pose: Pose; step: (dt: number) => Point }) {
+function Actor({
+  pose,
+  step,
+  appearance,
+}: {
+  appearance: Appearance;
+  pose: Pose;
+  step: (dt: number) => Point;
+}) {
   const ref = useRef<Group>(null!);
   useFrame((_, dt) => {
     const p = step(dt);
@@ -52,7 +63,7 @@ function Actor({ pose, step }: { pose: Pose; step: (dt: number) => Point }) {
         <circleGeometry />
         <meshBasicMaterial transparent opacity={0.6} color="#0a0717" />
       </mesh>
-      <Sprite kind="hero" pose={pose} />
+      <Sprite kind={appearance} pose={pose} />
     </group>
   );
 }
@@ -121,12 +132,12 @@ function Map({ room, visited }: { room: Room; visited: Room[] }) {
 }
 export function App() {
   const [low, setLow] = useState(false);
-  const game = useRef<ReturnType<typeof fresh>>({ ...fresh(), mode: "intro" }),
+  const game = useRef<ReturnType<typeof fresh>>({ ...fresh(), mode: "title" }),
     pos = useRef({ x: 0, z: 0 }),
     held = useRef(new Set<string>()),
     pose = useRef<Pose>({ moving: false, facing: "south" });
   const [g, set] = useState(game.current),
-    [prompt, show] = useState(false),
+    [prompt, show] = useState<ReturnType<typeof interaction>>(null),
     [lost, fail] = useState(false);
   const labels = useRef<Record<string, HTMLSpanElement | null>>({});
   function clear() {
@@ -151,17 +162,23 @@ export function App() {
     else if (state.mode === "inventory") resume();
   }
   function inspect() {
-    if (game.current.mode === "exploration" && near(pos.current))
-      update({ ...game.current, mode: "dialogue" });
+    const state = game.current;
+    const action = interaction(pos.current, state.room);
+    if (state.mode === "exploration" && action)
+      update({ ...state, mode: action });
   }
   useEffect(() => {
     function down(e: KeyboardEvent) {
       const code = e.code,
         m = game.current.mode;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (m === "title" || e.isComposing || e.metaKey || e.ctrlKey || e.altKey)
+        return;
       if (
         keys[code] ||
-        (code === "Escape" && m !== "inventory" && m !== "intro")
+        (code === "Escape" &&
+          m !== "inventory" &&
+          m !== "shop" &&
+          m !== "intro")
       )
         e.preventDefault();
       if (e.repeat) {
@@ -172,7 +189,7 @@ export function App() {
         inventory();
         return;
       }
-      if (m === "inventory") return;
+      if (m === "inventory" || m === "shop") return;
       if (m === "intro") {
         if (code === "KeyE") {
           e.preventDefault();
@@ -228,15 +245,17 @@ export function App() {
     pose.current.moving = startX !== p.x || startZ !== p.z;
     if (to) {
       pos.current = spawn(state.room, to);
-      show(false);
+      show(null);
       update(enter(state, to));
       return pos.current;
     }
-    if (near(p) !== prompt) show(!prompt);
+    const action = interaction(p, state.room);
+    if (action !== prompt) show(action);
     return p;
   }
   const { room, mode } = g;
   if (lost) return <Failure />;
+  if (mode === "title") return <ChooseHero start={update} />;
   return (
     <main>
       <Suspense fallback={<article>Lighting the cavern…</article>}>
@@ -254,7 +273,12 @@ export function App() {
         >
           <Tracking hero={pos} labels={labels} />
           <Cavern room={room} low={low} />
-          <Actor step={step} pose={pose.current} />
+          {room === "R01" && <Merchant />}
+          <Actor
+            appearance={g.hero.appearance}
+            step={step}
+            pose={pose.current}
+          />
         </Canvas>
       </Suspense>
       <div className={low ? "shade low" : "shade"} />
@@ -271,8 +295,8 @@ export function App() {
       {mode === "intro" && (
         <Panel title="Into the cavern" close={resume}>
           <p>
-            Reach the Ashen Throne. Follow the gold diamonds through the mine or
-            the crypt.
+            Stock up at the merchant on your right. Follow the gold diamonds
+            through the mine or the crypt to reach the Ashen Throne.
           </p>
           <div className="lesson">
             <span>
@@ -291,13 +315,18 @@ export function App() {
           <button onClick={resume}>Skip</button>
         </Panel>
       )}
-      {mode === "inventory" && (
+      {(mode === "inventory" || mode === "shop") && (
         <Pack
           hero={g.hero}
+          shop={mode === "shop"}
           close={resume}
           apply={(id) => {
             if (game.current !== g) return;
-            update({ ...g, hero: usePotion(g.hero, id) });
+            update(
+              mode === "shop"
+                ? buyPotion(game.current, g, id)
+                : { ...g, hero: usePotion(g.hero, id) },
+            );
           }}
         />
       )}
@@ -320,7 +349,10 @@ export function App() {
           })}
           {prompt && (
             <button className="inspect" onClick={inspect}>
-              <kbd>E</kbd> Inspect {landmarks[room][0]}
+              <kbd>E</kbd>{" "}
+              {prompt === "shop"
+                ? "Trade with merchant"
+                : "Inspect " + landmarks[room][0]}
             </button>
           )}
           <footer>
