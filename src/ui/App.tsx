@@ -1,3 +1,5 @@
+import { ChooseHero } from "./ChooseHero";
+import type { Appearance } from "../domain/game";
 import { Merchant } from "../scene/Merchant";
 import { Hud, Pack, Panel } from "./Pack";
 import { usePotion, buyPotion } from "../domain/potions";
@@ -41,7 +43,15 @@ const keys: Record<string, Direction> = {
   ArrowLeft: "west",
   ArrowRight: "east",
 };
-function Actor({ pose, step }: { pose: Pose; step: (dt: number) => Point }) {
+function Actor({
+  pose,
+  step,
+  appearance,
+}: {
+  appearance: Appearance;
+  pose: Pose;
+  step: (dt: number) => Point;
+}) {
   const ref = useRef<Group>(null!);
   useFrame((_, dt) => {
     const p = step(dt);
@@ -53,7 +63,7 @@ function Actor({ pose, step }: { pose: Pose; step: (dt: number) => Point }) {
         <circleGeometry />
         <meshBasicMaterial transparent opacity={0.6} color="#0a0717" />
       </mesh>
-      <Sprite kind="hero" pose={pose} />
+      <Sprite kind={appearance} pose={pose} />
     </group>
   );
 }
@@ -122,7 +132,7 @@ function Map({ room, visited }: { room: Room; visited: Room[] }) {
 }
 export function App() {
   const [low, setLow] = useState(false);
-  const game = useRef<ReturnType<typeof fresh>>({ ...fresh(), mode: "intro" }),
+  const game = useRef<ReturnType<typeof fresh>>({ ...fresh(), mode: "title" }),
     pos = useRef({ x: 0, z: 0 }),
     held = useRef(new Set<string>()),
     pose = useRef<Pose>({ moving: false, facing: "south" });
@@ -161,7 +171,8 @@ export function App() {
     function down(e: KeyboardEvent) {
       const code = e.code,
         m = game.current.mode;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (m === "title" || e.isComposing || e.metaKey || e.ctrlKey || e.altKey)
+        return;
       if (
         keys[code] ||
         (code === "Escape" &&
@@ -244,6 +255,7 @@ export function App() {
   }
   const { room, mode } = g;
   if (lost) return <Failure />;
+  if (mode === "title") return <ChooseHero start={update} />;
   return (
     <main>
       <Suspense fallback={<article>Lighting the cavern…</article>}>
@@ -262,7 +274,11 @@ export function App() {
           <Tracking hero={pos} labels={labels} />
           <Cavern room={room} low={low} />
           {room === "R01" && <Merchant />}
-          <Actor step={step} pose={pose.current} />
+          <Actor
+            appearance={g.hero.appearance}
+            step={step}
+            pose={pose.current}
+          />
         </Canvas>
       </Suspense>
       <div className={low ? "shade low" : "shade"} />

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import { expect, it } from "vitest";
 
-for (const kind of ["hero", "bat"]) {
+for (const kind of ["hero", "hero-2", "bat"]) {
   it(`ships sixteen unclipped ${kind} frames with stable anchors`, () => {
     const { width, height, data } = PNG.sync.read(
       readFileSync(`public/sprites/${kind}.png`),
@@ -27,7 +27,7 @@ for (const kind of ["hero", "bat"]) {
         expect(Math.min(left, top, 255 - right, 255 - bottom)).toBeGreaterThan(
           0,
         );
-        if (kind === "hero") expect(bottom).toBe(239);
+        if (kind !== "bat") expect(bottom).toBe(239);
         else {
           expect(Math.abs(left + right - 256)).toBeLessThanOrEqual(1);
           expect(Math.abs(top + bottom - 256)).toBeLessThanOrEqual(1);

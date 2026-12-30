@@ -1,4 +1,13 @@
 import { links, directions, type Room, type Direction } from "../data/rooms";
+export const appearances = ["hero", "hero-2"] as const;
+export type Appearance = (typeof appearances)[number];
+export const nameLimit = 16;
+export function heroName(raw: string) {
+  const name = raw.trim().normalize("NFC");
+  return [...name].length <= nameLimit && /[\p{L}\p{N}]/u.test(name)
+    ? name
+    : null;
+}
 export type Mode =
   | "intro"
   | "title"
@@ -17,6 +26,8 @@ export type Game = {
   visited: Room[];
   hero: {
     id: "spellblade";
+    appearance: Appearance;
+    name: string;
     hp: number;
     maxHp: number;
     mp: number;
@@ -33,6 +44,8 @@ export function fresh(): Game {
     visited: ["R01"],
     hero: {
       id: "spellblade",
+      name: "Spellblade",
+      appearance: "hero",
       hp: 120,
       maxHp: 120,
       mp: 30,
@@ -42,6 +55,12 @@ export function fresh(): Game {
       spells: ["ember", "frost"],
     },
   };
+}
+export function begin(appearance: Appearance, raw: string): Game | null {
+  const name = heroName(raw);
+  if (!name) return null;
+  const g = fresh();
+  return { ...g, mode: "intro", hero: { ...g.hero, appearance, name } };
 }
 export function enter(g: Game, to: Room): Game {
   if (g.mode !== "exploration" || !Object.values(links[g.room]).includes(to))

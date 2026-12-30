@@ -1,3 +1,4 @@
+import { spriteUrl } from "../scene/spriteUrl";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Game } from "../domain/game";
 import {
@@ -40,11 +41,13 @@ export function Hud({ game }: { game: Game }) {
       <div
         className="portrait"
         style={{
-          backgroundImage:
-            "url(" + import.meta.env.BASE_URL + "sprites/hero.png)",
+          backgroundImage: "url(" + spriteUrl(h.appearance) + ")",
         }}
       />
       <div className="readout">
+        <bdi className="player-name" title={h.name}>
+          {h.name}
+        </bdi>
         <div className="objective">◆　{objectives[game.room]}</div>
         {(["hp", "mp"] as const).map((stat) => {
           const max = stat === "hp" ? h.maxHp : h.maxMp;

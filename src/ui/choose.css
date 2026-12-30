@@ -1,0 +1,164 @@
+.creation {
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: #0f0f1d;
+  color: #e2ceac;
+}
+.creation:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, #08081130 30%, #060716ee 95%),
+    linear-gradient(#0a0b19b0, #08081788),
+    url("../../docs/preview.png") center/cover;
+  filter: blur(9px);
+  pointer-events: none;
+}
+.creation form {
+  position: relative;
+  box-sizing: border-box;
+  width: min(502px, 94vw);
+  text-align: center;
+  margin: 22px 0;
+  padding: 32px 44px 34px;
+  background: linear-gradient(140deg, #272435f7, #101021fa 56%, #201c2afc);
+  border: 1px solid #d2aa66;
+  outline: 1px solid #aa8a506b;
+  outline-offset: -7px;
+  box-shadow: 0 20px 80px #000b;
+}
+.creation h1 {
+  margin: 10px 0 23px;
+  font-size: 39px;
+}
+.creation fieldset {
+  display: flex;
+  gap: 16px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.outfit {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+  border: 1px solid #665469;
+  background:
+    radial-gradient(ellipse at center, #4e4351, transparent 74%), #121220;
+  padding: 0 0 15px;
+}
+.outfit:has(:checked) {
+  border-color: #ffc978;
+  box-shadow: inset 0 0 26px #ec973328;
+  background-color: #322634;
+  color: #ffdb96;
+}
+.outfit input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+.outfit:has(:focus-visible) {
+  outline: 2px solid #ffdf93;
+  outline-offset: 4px;
+}
+.outfit-title {
+  font: 18px Georgia;
+}
+.outfit-title:before {
+  content: "◇";
+  font-size: 15px;
+  margin-right: 8px;
+}
+.outfit input:checked ~ .outfit-title:before {
+  content: "◆";
+}
+.figure {
+  display: block;
+  margin: 0 auto 9px;
+  width: min(158px, 31vw);
+  aspect-ratio: 1;
+  background-size: 400% 400%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 5px #0008);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .outfit input:checked + .figure {
+    animation: stride 0.76s steps(4, end) infinite;
+  }
+  @keyframes stride {
+    to {
+      background-position: 133.333333% 0;
+    }
+  }
+}
+.creation p {
+  font: 14px Arial;
+  color: #c5bbca;
+  margin: 15px 0 24px;
+}
+.creation label[for] {
+  display: flex;
+  justify-content: space-between;
+  color: #f2d192;
+  font: 17px Georgia;
+  margin: 0 0 8px;
+}
+.creation label[for] span {
+  font: 14px Arial;
+  color: #c6b9be;
+}
+#hero-name {
+  box-sizing: border-box;
+  width: 100%;
+  background: #0d0c18;
+  color: #fff0cd;
+  font: 19px Georgia;
+  border: 1px solid #8c704c;
+  padding: 11px 14px;
+}
+#hero-name:focus {
+  outline: 2px solid #ffc978;
+  outline-offset: 2px;
+}
+#name-help {
+  font: 14px/27px Arial;
+  color: #ffb698;
+  text-align: left;
+  min-height: 27px;
+}
+.creation button {
+  width: 100%;
+  background: linear-gradient(#fada9a, #dca44d);
+  color: #2e1b17;
+  font: bold 18px Georgia;
+  padding: 13px;
+}
+.creation button:focus-visible,
+.creation button:enabled:hover {
+  outline: 2px solid #ffe1a5;
+  outline-offset: 3px;
+}
+.creation button:disabled {
+  background: #463947;
+  color: #c4b6b7;
+  cursor: default;
+  outline: none;
+}
+.player-name {
+  display: block;
+  font: bold 18px Georgia;
+  color: #fff0ca;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
