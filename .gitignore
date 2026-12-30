@@ -11,3 +11,7 @@ dist/
 coverage/
 /assets/references/
 .DS_Store
+/docs/entrance.png
+/docs/sprites.png
+/public/hero.png
+/public/bat.png

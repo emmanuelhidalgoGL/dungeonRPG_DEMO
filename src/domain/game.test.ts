@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { fresh, enter } from "./game";
+import { fresh, enter, animation } from "./game";
 it("initializes independent runs and locks overlapping travel", () => {
   const g = fresh();
   expect(g.hero).toMatchObject({
@@ -12,4 +12,9 @@ it("initializes independent runs and locks overlapping travel", () => {
   expect(enter(g, "R08")).toBe(g);
   const t = enter(g, "R02");
   expect(enter(t, "R03")).toBe(t);
+});
+it("loops four frames and resets when idle", () => {
+  expect(animation("south", 0.125, true)).toEqual({ row: 0, frame: 1 });
+  expect(animation("east", 0.5, true)).toEqual({ row: 2, frame: 0 });
+  expect(animation("north", 0.3, false)).toEqual({ row: 3, frame: 0 });
 });
