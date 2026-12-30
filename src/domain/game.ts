@@ -52,3 +52,9 @@ export function enter(g: Game, to: Room): Game {
     visited: g.visited.includes(to) ? g.visited : [...g.visited, to],
   };
 }
+export function animation(row: Direction, elapsed: number, moving: boolean) {
+  return {
+    row: directions.indexOf(row),
+    frame: moving ? Math.floor(elapsed * 8) % 4 : 0,
+  };
+}
