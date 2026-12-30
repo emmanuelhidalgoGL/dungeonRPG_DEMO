@@ -1,3 +1,5 @@
+import { Hud, Pack, Panel } from "./Pack";
+import { usePotion } from "../domain/potions";
 import { Tracking } from "../scene/Camera";
 import {
   Component,
@@ -119,7 +121,7 @@ function Map({ room, visited }: { room: Room; visited: Room[] }) {
 }
 export function App() {
   const [low, setLow] = useState(false);
-  const game = useRef(fresh()),
+  const game = useRef<ReturnType<typeof fresh>>({ ...fresh(), mode: "intro" }),
     pos = useRef({ x: 0, z: 0 }),
     held = useRef(new Set<string>()),
     pose = useRef<Pose>({ moving: false, facing: "south" });
@@ -143,6 +145,11 @@ export function App() {
     if (game.current.mode === "exploration")
       update({ ...game.current, mode: "paused" });
   }
+  function inventory() {
+    const state = game.current;
+    if (state.mode === "exploration") update({ ...state, mode: "inventory" });
+    else if (state.mode === "inventory") resume();
+  }
   function inspect() {
     if (game.current.mode === "exploration" && near(pos.current))
       update({ ...game.current, mode: "dialogue" });
@@ -152,9 +159,25 @@ export function App() {
       const code = e.code,
         m = game.current.mode;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (keys[code] || code === "Escape") e.preventDefault();
+      if (
+        keys[code] ||
+        (code === "Escape" && m !== "inventory" && m !== "intro")
+      )
+        e.preventDefault();
       if (e.repeat) {
         if (code === "Enter" || code === "Space") e.preventDefault();
+        return;
+      }
+      if (code === "KeyI") {
+        inventory();
+        return;
+      }
+      if (m === "inventory") return;
+      if (m === "intro") {
+        if (code === "KeyE") {
+          e.preventDefault();
+          resume();
+        }
         return;
       }
       if (code === "Escape") {
@@ -244,6 +267,40 @@ export function App() {
       <aside>
         <Map room={room} visited={g.visited} />
       </aside>
+      <Hud game={g} />
+      {mode === "intro" && (
+        <Panel title="Into the cavern" close={resume}>
+          <p>
+            Reach the Ashen Throne. Follow the gold diamonds through the mine or
+            the crypt.
+          </p>
+          <div className="lesson">
+            <span>
+              <kbd>WASD</kbd> or arrows to move
+            </span>
+            <span>
+              <kbd>E</kbd> or Enter to inspect
+            </span>
+            <span>
+              <kbd>I</kbd> Inventory　 <kbd>Esc</kbd> Pause
+            </span>
+          </div>
+          <button className="primary" onClick={resume}>
+            Begin exploration
+          </button>
+          <button onClick={resume}>Skip</button>
+        </Panel>
+      )}
+      {mode === "inventory" && (
+        <Pack
+          hero={g.hero}
+          close={resume}
+          apply={(id) => {
+            if (game.current !== g) return;
+            update({ ...g, hero: usePotion(g.hero, id) });
+          }}
+        />
+      )}
       {mode === "exploration" && (
         <>
           {directions.map((d) => {
@@ -267,12 +324,9 @@ export function App() {
             </button>
           )}
           <footer>
-            <span>
-              <kbd>W A S D</kbd> Move
-            </span>
-            <span>
-              <kbd>↑ ← ↓ →</kbd> Move
-            </span>
+            <button onClick={inventory}>
+              <kbd>I</kbd> Inventory
+            </button>
             <button onClick={pause}>
               <kbd>Esc</kbd> Pause
             </button>
