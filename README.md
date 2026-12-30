@@ -23,3 +23,5 @@ See the [roadmap](docs/implementation-plan.md) and [design](docs/requirements.md
 
 
 ![Entrance Hall](docs/preview.png)
+
+Walk in Entrance Hall with WASD or arrows. E or Enter inspects the waystone. Escape pauses. Room travel follows in #4.
