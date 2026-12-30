@@ -1,5 +1,6 @@
 import { links, directions, type Room, type Direction } from "../data/rooms";
 export type Mode =
+  | "intro"
   | "title"
   | "exploration"
   | "dialogue"
