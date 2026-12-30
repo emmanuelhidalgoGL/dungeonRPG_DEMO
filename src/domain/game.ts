@@ -70,6 +70,12 @@ export function spawn(from: Room, to: Room) {
   const [x, z] = vectors[d];
   return { x: x * 6.5, z: z * 3.5 };
 }
+export const merchant = { x: 3, z: 0 };
+export function interaction(p: Point, room: Room) {
+  if (room === "R01" && Math.hypot(p.x - merchant.x, p.z - merchant.z) < 2)
+    return "shop";
+  return near(p) ? "dialogue" : null;
+}
 export const landmark = { x: -3, z: 0 };
 export function near(p: Point) {
   return Math.hypot(p.x - landmark.x, p.z - landmark.z) < 1.95;
@@ -88,6 +94,7 @@ export function blocked(x: number, z: number, room: Room) {
     Math.abs(x) > 7.8 ||
     Math.abs(z) > 4.8 ||
     Math.hypot(x + 3, z) < 1.03 ||
+    (room === "R01" && Math.hypot(x - merchant.x, z - merchant.z) < 1.05) ||
     (Math.abs(x) > 5.35 && Math.abs(z) > 2.35) ||
     (room === "R06" && Math.abs(z) > 1.35 && Math.abs(x) > 1.35)
   );

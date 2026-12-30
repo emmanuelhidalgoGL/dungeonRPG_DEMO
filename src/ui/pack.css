@@ -173,3 +173,23 @@ footer button {
     transition: none;
   }
 }
+.greeting {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+}
+.greeting img {
+  width: 68px;
+  image-rendering: pixelated;
+}
+.greeting p {
+  line-height: 1.35;
+  margin-bottom: 0;
+}
+.pack .saveNote {
+  color: #cfbda5;
+  border-top: 1px solid #a480595c;
+  padding-top: 10px;
+  font: 14px/1.4 Arial;
+}

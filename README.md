@@ -1,6 +1,6 @@
 # Emberdeep
 
-Milestone A is a desktop exploration prototype. Follow the gold diamonds through eight rooms. The bat is animated. Combat, purchases, loot and saving are future work. The Sanctuary gate stays open for traversal testing.
+Emberdeep is a desktop dungeon exploration prototype. Follow the gold diamonds through eight rooms. The bat is animated. Combat, loot and saving are future work. The Sanctuary gate stays open for traversal testing.
 
 ![Entrance Hall](docs/preview.png)
 
@@ -18,6 +18,14 @@ pnpm build
 The static build is in `dist/`. Serve it over HTTP. The workflow helper has its own tests in `node --test scripts/workflow.test.mjs`.
 
 Move with WASD or arrows. Inspect a glowing landmark with E or Enter. Escape closes dialogue or toggles pause. Release and press movement keys again after a transition. The map highlights the current area.
+
+## Inventory and supplies
+
+Press I or click Inventory. Use the arrow keys and Enter, or click a potion and confirm. Escape cancels. The hero starts at full health and mana, so potion use stays disabled until the relevant stat drops. Healing restores up to 50 HP and mana restores up to 20 MP.
+
+Walk right in Entrance Hall to trade with the merchant using E or Enter. Healing potions cost 20 gold and mana potions cost 25. Each stack holds nine. Purchases persist when you change rooms, and reloading starts a fresh run.
+
+The merchant and item icons are original SVG artwork for this prototype.
 
 ## Gate A review
 
