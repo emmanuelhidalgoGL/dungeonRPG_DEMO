@@ -48,7 +48,12 @@ export function Hud({ game }: { game: Game }) {
         <bdi className="player-name" title={h.name}>
           {h.name}
         </bdi>
-        <div className="objective">◆　{objectives[game.room]}</div>
+        <div className="objective">
+          ◆　
+          {game.room === "R02" && !game.bat
+            ? "Defeat the cave bat"
+            : objectives[game.room]}
+        </div>
         {(["hp", "mp"] as const).map((stat) => {
           const max = stat === "hp" ? h.maxHp : h.maxMp;
           return (
