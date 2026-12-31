@@ -1,5 +1,11 @@
 import { Battle } from "./Battle";
-import { meetBat, commit, settle } from "../domain/encounter";
+import {
+  meetEnemy,
+  pending,
+  victoryPosition,
+  commit,
+  settle,
+} from "../domain/encounter";
 import { ChooseHero } from "./ChooseHero";
 import type { Appearance } from "../domain/game";
 import { Merchant } from "../scene/Merchant";
@@ -34,7 +40,7 @@ import {
   type Room,
 } from "../data/rooms";
 import { Cavern } from "../scene/Cavern";
-import { Sprite, type Pose } from "../scene/Sprite";
+import { EnemyMarker, Sprite, type Pose } from "../scene/Sprite";
 const keys: Record<string, Direction> = {
   KeyA: "west",
   KeyD: "east",
@@ -230,15 +236,15 @@ export function App() {
     }
   }, [g]);
   useEffect(() => {
-    if (g.mode !== "battle" || !g.bat?.resolving) return;
+    if (g.mode !== "battle" || !g.battle?.resolving) return;
     const timer = setTimeout(
       () => {
         const next = settle(game.current, g);
         if (next === game.current) return;
-        if (next.mode === "exploration") pos.current = { x: 0, z: 2.5 };
+        if (next.mode === "exploration") pos.current = victoryPosition(g);
         update(next);
       },
-      g.bat.hp && g.hero.hp ? 720 : 1450,
+      g.battle.hp && g.hero.hp ? 720 : 1450,
     );
     return () => clearTimeout(timer);
   }, [g]);
@@ -267,7 +273,7 @@ export function App() {
       startZ = p.z;
     const to = move(p, x, z, dt, state);
     pose.current.moving = startX !== p.x || startZ !== p.z;
-    const encounter = meetBat(state, p, to);
+    const encounter = meetEnemy(state, p, to);
     if (encounter !== state) {
       show(null);
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -286,6 +292,7 @@ export function App() {
     return p;
   }
   const { room, mode } = g;
+  const marker = pending(g);
   const fighting =
     (mode === "battle" && wipe !== "cover") || mode === "gameOver";
   if (lost) return <Failure />;
@@ -306,7 +313,14 @@ export function App() {
           }}
         >
           <Tracking fighting={fighting} hero={pos} labels={labels} />
-          <Cavern showBat={!g.bat || wipe === "cover"} room={room} low={low} />
+          <Cavern room={room} low={low} />
+          {!fighting && marker && (
+            <EnemyMarker
+              key={marker.id}
+              kind={g.assignments[marker.id]}
+              node={marker}
+            />
+          )}
           {room === "R01" && <Merchant />}
           {!fighting && (
             <Actor
@@ -332,10 +346,11 @@ export function App() {
         </>
       )}
       {wipe && <div className={"battle-wipe " + wipe} aria-hidden="true" />}
-      {fighting && g.bat ? (
+      {fighting && g.battle ? (
         <Battle
           hero={g.hero}
-          bat={g.bat}
+          battle={g.battle}
+          species={g.assignments[g.battle.node]}
           entering={wipe === "reveal"}
           defeated={mode === "gameOver"}
           act={(command) => {

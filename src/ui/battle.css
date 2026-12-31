@@ -307,3 +307,29 @@
     translate: 0 var(--away, -150%);
   }
 }
+.foe:not([data-species="bat"]) .figure {
+  inset: 12%;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform-origin: bottom center;
+  animation: breatheEnemy 1.45s ease-in-out infinite alternate;
+}
+.foe[data-species="ghost"] .figure {
+  animation: floatBat 1.2s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 12px #5ae6ef80);
+}
+.foe[data-species="demon"] .figure {
+  inset: 4%;
+}
+@keyframes breatheEnemy {
+  to {
+    transform: scaleY(0.96);
+  }
+}
+/* Keep both combatants on the narrow horizontal span above the lava. */
+.arena[data-node="bridge"] .champion {
+  top: auto;
+  bottom: 28%;
+  transform: translateX(-50%);
+}

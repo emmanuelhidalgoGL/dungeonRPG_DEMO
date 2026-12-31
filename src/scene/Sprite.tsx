@@ -5,6 +5,8 @@ import { animation } from "../domain/game";
 import type { Direction } from "../data/rooms";
 import { spriteUrl } from "./spriteUrl";
 import type { Appearance } from "../domain/game";
+import type { EnemyNode, Species } from "../data/enemies";
+import type { Group } from "three";
 export type Pose = { facing: Direction; moving: boolean };
 export function Sprite({
   kind,
@@ -37,5 +39,48 @@ export function Sprite({
     >
       <spriteMaterial map={map} alphaTest={0.45} toneMapped={false} />
     </sprite>
+  );
+}
+
+export function EnemyMarker({
+  node,
+  kind,
+}: {
+  node: EnemyNode;
+  kind: Species;
+}) {
+  return (
+    <group position={[node.x, kind === "bat" ? 1.6 : 0.04, node.z]}>
+      {kind === "bat" ? (
+        <Sprite kind="bat" pose={{ moving: true, facing: "south" }} />
+      ) : (
+        <IdleEnemy kind={kind} />
+      )}
+    </group>
+  );
+}
+
+function IdleEnemy({ kind }: { kind: Exclude<Species, "bat"> }) {
+  const texture = useLoader(TextureLoader, spriteUrl(kind));
+  const body = useRef<Group>(null!);
+  const size = kind === "demon" ? 1.95 : 1.55;
+  const floating = kind === "ghost";
+  useFrame(({ clock }) => {
+    const breath = Math.sin(clock.elapsedTime * (floating ? 2.6 : 2));
+    if (floating) body.current.position.y = 0.5 + 0.15 * breath;
+    else body.current.scale.y = 1 + 0.032 * breath;
+  });
+  return (
+    <group ref={body}>
+      <sprite center={[0.5, 0]} scale={[size, size, 1]}>
+        <spriteMaterial
+          map={texture}
+          map-colorSpace={SRGBColorSpace}
+          map-magFilter={NearestFilter}
+          alphaTest={0.45}
+          toneMapped={false}
+        />
+      </sprite>
+    </group>
   );
 }

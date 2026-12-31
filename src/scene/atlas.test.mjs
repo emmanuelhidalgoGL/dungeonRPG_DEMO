@@ -35,3 +35,16 @@ for (const kind of ["hero", "hero-2", "bat"]) {
       }
   });
 }
+
+for (const kind of ["undead", "ghost", "demon"]) {
+  it("ships a transparent " + kind + " sprite for both views", () => {
+    const { width, height, data } = PNG.sync.read(
+      readFileSync("public/sprites/" + kind + ".png"),
+    );
+    expect(width).toBe(height);
+    expect(data[3]).toBe(0);
+    expect(
+      data[(Math.floor(height / 2) * width + Math.floor(width / 2)) * 4 + 3],
+    ).toBeGreaterThan(0);
+  });
+}

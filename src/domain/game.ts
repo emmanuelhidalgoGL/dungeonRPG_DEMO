@@ -1,3 +1,4 @@
+import { assignEnemies, type Assignments, type NodeId } from "../data/enemies";
 import { links, directions, type Room, type Direction } from "../data/rooms";
 export const appearances = ["hero", "hero-2"] as const;
 export type Appearance = (typeof appearances)[number];
@@ -21,12 +22,15 @@ export type Mode =
   | "gameOver"
   | "transition";
 export type Game = {
-  bat?: {
+  assignments: Assignments;
+  cleared: NodeId[];
+  battle?: {
+    node: NodeId;
     hp: number;
     resolving: boolean;
     message: string;
     hit?: number;
-    bite?: number;
+    incoming?: number;
   };
   room: Room;
   mode: Mode;
@@ -44,8 +48,10 @@ export type Game = {
     spells: ("ember" | "frost")[];
   };
 };
-export function fresh(): Game {
+export function fresh(assignments = assignEnemies(0, 0)): Game {
   return {
+    assignments,
+    cleared: [],
     room: "R01",
     mode: "exploration",
     visited: ["R01"],
@@ -63,10 +69,14 @@ export function fresh(): Game {
     },
   };
 }
-export function begin(appearance: Appearance, raw: string): Game | null {
+export function begin(
+  appearance: Appearance,
+  raw: string,
+  roll: () => number = () => 0,
+): Game | null {
   const name = heroName(raw);
   if (!name) return null;
-  const g = fresh();
+  const g = fresh(assignEnemies(roll(), roll()));
   return { ...g, mode: "intro", hero: { ...g.hero, appearance, name } };
 }
 export function enter(g: Game, to: Room): Game {

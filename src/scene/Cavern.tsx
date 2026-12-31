@@ -12,7 +12,7 @@ import {
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { directions, links, type Room } from "../data/rooms";
 import { gate } from "../domain/game";
-import { Sprite } from "./Sprite";
+
 const accentColors = {
   R01: "#45fff2",
   R02: "#77d8ff",
@@ -327,15 +327,7 @@ function terrain(room: Room) {
   }
   return mergeGeometries(parts);
 }
-export function Cavern({
-  room,
-  low,
-  showBat,
-}: {
-  room: Room;
-  low: boolean;
-  showBat: boolean;
-}) {
+export function Cavern({ room, low }: { room: Room; low: boolean }) {
   const geo = useMemo(() => terrain(room), [room]);
   useEffect(() => () => geo.dispose(), [geo]);
   const accent = accentColors[room];
@@ -416,11 +408,6 @@ export function Cavern({
             </group>
           </group>
         ))}
-      {room === "R02" && showBat && (
-        <group position={[0, 1.6, 0]}>
-          <Sprite kind="bat" pose={{ moving: true, facing: "south" }} />
-        </group>
-      )}
       {directions.map((d) => {
         if (!links[room][d]) return null;
         const { x, z } = gate(d);
