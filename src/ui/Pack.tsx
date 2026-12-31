@@ -1,3 +1,5 @@
+import { pending } from "../domain/encounter";
+import { enemies } from "../data/enemies";
 import { spriteUrl } from "../scene/spriteUrl";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Game } from "../domain/game";
@@ -36,6 +38,7 @@ export function Gold({ hero }: { hero: Hero }) {
 }
 export function Hud({ game }: { game: Game }) {
   const h = game.hero;
+  const marker = pending(game);
   return (
     <section className="vitals" aria-label="Player status">
       <div
@@ -50,8 +53,8 @@ export function Hud({ game }: { game: Game }) {
         </bdi>
         <div className="objective">
           ◆　
-          {game.room === "R02" && !game.bat
-            ? "Defeat the cave bat"
+          {marker
+            ? "Defeat " + enemies[game.assignments[marker.id]].name
             : objectives[game.room]}
         </div>
         {(["hp", "mp"] as const).map((stat) => {

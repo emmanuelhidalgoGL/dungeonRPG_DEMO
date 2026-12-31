@@ -20,7 +20,7 @@ export function ChooseHero({ start }: { start: (game: Game) => void }) {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          const g = begin(look, name);
+          const g = begin(look, name, Math.random);
           if (g) start(g);
         }}
       >

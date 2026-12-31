@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { unavailable, type Command } from "../domain/combat";
-import { batHp } from "../domain/encounter";
+import { enemies, type Species } from "../data/enemies";
 import type { Game } from "../domain/game";
 import { spriteUrl } from "../scene/spriteUrl";
 import "./battle.css";
@@ -32,14 +32,16 @@ function Gauge({
 
 export function Battle({
   hero,
-  bat,
+  species,
+  battle,
   entering,
   defeated,
   act,
   title,
 }: {
   hero: Game["hero"];
-  bat: NonNullable<Game["bat"]>;
+  species: Species;
+  battle: NonNullable<Game["battle"]>;
   entering: boolean;
   defeated: boolean;
   act: (command: Command) => void;
@@ -48,7 +50,7 @@ export function Battle({
   const stage = useRef<HTMLElement>(null);
   const [menu, setMenu] = useState<Menu>("root");
   const opener = useRef("Attack");
-  const locked = entering || bat.resolving;
+  const locked = entering || battle.resolving;
   const options: Option[] =
     menu === "Spell"
       ? [
@@ -127,13 +129,13 @@ export function Battle({
         }
       }}
     >
-      <div className="arena" aria-hidden="true">
-        <div className="foe" data-dead={!bat.hp}>
+      <div className="arena" data-node={battle.node} aria-hidden="true">
+        <div className="foe" data-species={species} data-dead={!battle.hp}>
           <div
             className="figure"
-            style={{ backgroundImage: "url(" + spriteUrl("bat") + ")" }}
+            style={{ backgroundImage: "url(" + spriteUrl(species) + ")" }}
           />
-          {locked && !!bat.hit && <b className="damage">−{bat.hit}</b>}
+          {locked && !!battle.hit && <b className="damage">−{battle.hit}</b>}
         </div>
         <div className="champion" data-dead={!hero.hp}>
           <div
@@ -142,27 +144,29 @@ export function Battle({
               backgroundImage: "url(" + spriteUrl(hero.appearance) + ")",
             }}
           />
-          {locked && !!bat.bite && <b className="damage">−{bat.bite}</b>}
+          {locked && !!battle.incoming && (
+            <b className="damage">−{battle.incoming}</b>
+          )}
         </div>
       </div>
       <div className="enemy-strip">
-        <strong>Cave Bat</strong>
-        <Gauge label="HP" value={bat.hp} max={batHp} />
+        <strong>{enemies[species].name}</strong>
+        <Gauge label="HP" value={battle.hp} max={enemies[species].hp} />
       </div>
       <div className="battle-hud">
         <div className="turn-line">
           <h2 id="battle-heading">
             {defeated
               ? "Defeat"
-              : !bat.hp
+              : !battle.hp
                 ? "Victory"
-                : bat.resolving
+                : battle.resolving
                   ? "Resolving…"
                   : menu === "root"
                     ? "Your turn"
                     : "Choose " + (menu === "Spell" ? "a spell" : "an item")}
           </h2>
-          <p role="status">{bat.message}</p>
+          <p role="status">{battle.message}</p>
         </div>
         <div className="battle-row">
           <div className="hero-strip">
@@ -187,7 +191,7 @@ export function Battle({
                   value === "root" || value === "Spell" || value === "Item";
                 const reason = navigation
                   ? ""
-                  : unavailable({ hero, enemy: { hp: bat.hp } }, value);
+                  : unavailable({ hero, enemy: { hp: battle.hp } }, value);
                 return (
                   <button
                     key={label}

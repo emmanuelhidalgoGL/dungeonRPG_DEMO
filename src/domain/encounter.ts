@@ -3,31 +3,48 @@ import type { Room } from "../data/rooms";
 import { resolveTurn, type Command } from "./combat";
 import { potions } from "./potions";
 
-export const batHp = 36;
-const bite = { damage: 8 };
+import { enemies, nodes, guardedExits } from "../data/enemies";
 
-export function meetBat(game: Game, p: Point, exit?: Room): Game {
-  if (game.mode !== "exploration" || game.room !== "R02" || game.bat)
+export function pending(game: Game) {
+  return nodes.find(
+    (n) => n.room === game.room && !game.cleared.includes(n.id),
+  );
+}
+
+export function meetEnemy(game: Game, p: Point, exit?: Room): Game {
+  if (game.mode !== "exploration") return game;
+  const node = pending(game);
+  if (!node) return game;
+  const contact = Math.hypot(p.x - node.x, p.z - node.z) <= 1.75;
+  if (!contact && !(exit && guardedExits[game.room]?.includes(exit)))
     return game;
-  if (Math.hypot(p.x, p.z) > 1.75 && exit !== "R03" && exit !== "R04")
-    return game;
+  const enemy = enemies[game.assignments[node.id]];
   return {
     ...game,
     mode: "battle",
-    bat: {
-      hp: batHp,
+    battle: {
+      node: node.id,
+      hp: enemy.hp,
       resolving: false,
-      message: "A cave bat blocks the fork. You move first.",
+      message: enemy.name + " approaches. You move first.",
     },
   };
 }
+export function victoryPosition(game: Game): Point {
+  const node = nodes.find((n) => n.id === game.battle?.node)!;
+  return { x: node.x, z: node.z };
+}
 
 export function commit(game: Game, quote: Game, command: Command): Game {
-  const { bat, hero } = game;
-  if (game !== quote || game.mode !== "battle" || !bat || bat.resolving)
+  const { battle, hero } = game;
+  if (game !== quote || game.mode !== "battle" || !battle || battle.resolving)
     return game;
-  const before = { hero, enemy: { hp: bat.hp } };
-  const next = resolveTurn(before, command, bite);
+  const enemy = enemies[game.assignments[battle.node]];
+  const before = {
+    hero,
+    enemy: { hp: battle.hp, multipliers: enemy.multipliers },
+  };
+  const next = resolveTurn(before, command, enemy);
   if (next === before) return game;
   const hp = next.enemy.hp;
   let action;
@@ -48,18 +65,22 @@ export function commit(game: Game, quote: Game, command: Command): Game {
         : command === "frost"
           ? "Frost Shard"
           : "Attack";
-    action = label + " deals " + (bat.hp - hp) + " damage.";
+    action = label + " deals " + (battle.hp - hp) + " damage.";
   }
   const incoming =
-    hp === 0 ? 0 : command === "defend" ? bite.damage / 2 : bite.damage;
-  const reply = hp === 0 ? "Victory!" : "Bite deals " + incoming + " damage.";
+    hp === 0 ? 0 : command === "defend" ? enemy.damage / 2 : enemy.damage;
+  const reply =
+    hp === 0
+      ? "Victory! +" + enemy.gold + " gold."
+      : enemy.attack + " deals " + incoming + " damage.";
   return {
     ...game,
     hero: next.hero,
-    bat: {
+    battle: {
+      node: battle.node,
       hp,
-      hit: bat.hp - hp,
-      bite: incoming,
+      hit: battle.hp - hp,
+      incoming,
       resolving: true,
       message: action + " " + reply,
     },
@@ -67,16 +88,25 @@ export function commit(game: Game, quote: Game, command: Command): Game {
 }
 
 export function settle(game: Game, quote: Game): Game {
-  if (game !== quote || game.mode !== "battle" || !game.bat?.resolving)
+  const { battle, hero } = game;
+  if (game !== quote || game.mode !== "battle" || !battle?.resolving)
     return game;
+  if (hero.hp > 0 && battle.hp === 0) {
+    const id = battle.node;
+    const reward = game.cleared.includes(id)
+      ? 0
+      : enemies[game.assignments[id]].gold;
+    return {
+      ...game,
+      mode: "exploration",
+      battle: undefined,
+      hero: { ...hero, gold: hero.gold + reward },
+      cleared: reward ? [...game.cleared, id] : game.cleared,
+    };
+  }
   return {
     ...game,
-    mode:
-      game.hero.hp === 0
-        ? "gameOver"
-        : game.bat.hp === 0
-          ? "exploration"
-          : "battle",
-    bat: { ...game.bat, resolving: false },
+    mode: hero.hp === 0 ? "gameOver" : "battle",
+    battle: { ...battle, resolving: false },
   };
 }
